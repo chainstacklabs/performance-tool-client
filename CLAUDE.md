@@ -44,8 +44,6 @@ Each one is deliberate, looks like something to tidy up, and breaks if you do.
 
 Latencies are seconds in `src/lib/`, milliseconds after `metrics.ts`. `next.config.ts` owns the CSP, so new third-party scripts need their origin added there. Commits follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/).
 
-Tailwind 4 is configured CSS-first: design tokens (colors, fonts, keyframes) live in the `@theme` block in `src/app/globals.css`. There is no `tailwind.config.ts`.
-
 **Do not reintroduce `@lemonsqueezy/wedges`.** It was removed because it pinned React 18 (peer dependency) and Tailwind 3 (its `wedgesTW` plugin) while contributing nothing — no component was ever rendered, and no wedges utility class was used. The dark-page defaults its plugin injected on `<html>` (`color`, `color-scheme`) now live in `globals.css`.
 
 **Production is deployed manually, not on merge.** The Vercel Git integration builds a preview for every push, `main` included; it does not promote `main` to production. Production is a separate `vercel deploy --prod` from a checkout linked to the `chainstack-compare` project, so a merged change is not live until someone runs it. Check the preview before deploying. Do not deploy from an agent session.
