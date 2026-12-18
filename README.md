@@ -51,7 +51,7 @@ src/lib/          # PromQL, Grafana client, score fetch, URL params
 
 Fork or branch from `main`, run `npm run lint` and `npm run build`, then open a pull request. Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/).
 
-See `CLAUDE.md` before touching the data layer.
+See `AGENTS.md` before touching the data layer.
 
 ## License
 
