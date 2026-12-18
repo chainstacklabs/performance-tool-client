@@ -30,7 +30,7 @@ Each one is deliberate, looks like something to tidy up, and breaks if you do.
 
 **Keep `server-only` on anything reading `GRAFANA_API_TOKEN`.** It marks `grafana.ts`, `chain-data.ts`, and `score.ts`. The rest of `src/lib/` is shared with client components by design.
 
-**The three `package.json` overrides are load-bearing.** `postcss` because Next pins `8.4.31` internally, `minimatch` as the only route to a patched `brace-expansion`, `sharp` because Next's optional range has an open advisory. Removing any reintroduces a Dependabot alert.
+**The three `package.json` overrides are load-bearing.** `postcss` because Next pins `8.4.31` internally, `minimatch` because the ESLint plugins pin old majors, so the override is the only way to keep `minimatch` and its `brace-expansion` current, `sharp` because Next's optional range has an open advisory. Removing any reintroduces a Dependabot alert.
 
 **Gate on `npm audit --omit=dev`; it stays at zero.** The full `npm audit` can report advisories in dev-only tooling (the ESLint chain) that have no patched release; those never ship. Never run `npm audit fix --force`: it "fixes" them by downgrading `eslint-config-next` to 14.x.
 
@@ -44,6 +44,8 @@ Latencies are seconds in `src/lib/`, milliseconds after `metrics.ts`. `next.conf
 
 **Do not reintroduce `@lemonsqueezy/wedges`.** It was removed because it pinned React 18 (peer dependency) and Tailwind 3 (its `wedgesTW` plugin) while contributing nothing — no component was ever rendered, and no wedges utility class was used. The dark-page defaults its plugin injected on `<html>` (`color`, `color-scheme`) now live in `globals.css`.
 
-**Production is deployed manually, not on merge.** The Vercel Git integration builds a preview for every push, `main` included; it does not promote `main` to production. Production is a separate `vercel deploy --prod` from a checkout linked to the `chainstack-compare` project, so a merged change is not live until someone runs it. Check the preview before deploying. Do not deploy from an agent session.
+**Production is deployed manually, not on merge.** The Vercel Git integration builds a preview for every push, `main` included; it does not promote `main` to production. Production is a separate `vercel deploy --prod --scope chainstack --project chainstack-compare` from an up-to-date `main` checkout, so a merged change is not live until someone runs it. Check the preview before deploying. Agents deploy only when the maintainer explicitly asks.
+
+**Never run `vercel link`, `vercel env` or `vercel pull`.** `vercel link --yes` pulls the project's environment variables into `.env.local`, replacing the local file, and appends `.env*` to `.gitignore`. `--project` picks the project for a deploy without linking.
 
 **`.vercelignore` only affects the CLI deploy.** Git-integration previews clone the repository, so an ignore file filters nothing there; Vercel's docs describe it as "only relevant when using Vercel CLI". A production deploy from a local checkout uploads that directory, so if one is added it acts on production only, and the preview stops being an exact match. Docs and `LICENSE` showing up in the deployment source inspector is cosmetic: only `public/` and the build output are served, and `/README.md` returns 404.
