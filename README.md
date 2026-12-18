@@ -8,7 +8,7 @@ This app only renders. The probes and dashboards that produce the data live in [
 
 ## Setup
 
-Needs Node.js 22.
+Needs Node.js 26.
 
 ```bash
 npm install
