@@ -20,9 +20,9 @@ interface PromResponse<T> {
   data: { result: T };
 }
 
-interface FetchPromOpts {
-  revalidate?: number;
-}
+// 180s matches the probes' */3 (every-3-min) measurement cron — no point
+// re-querying Grafana more often than the data changes.
+const REVALIDATE_SECONDS = 180;
 
 function authHeaders(): Record<string, string> {
   const token = process.env.GRAFANA_API_TOKEN;
@@ -35,9 +35,6 @@ function authHeaders(): Record<string, string> {
 async function fetchProm<T>(
   path: string,
   params: Record<string, string | number>,
-  // 180s matches the probes' */3 (every-3-min) measurement cron — no point
-  // re-querying Grafana more often than the data changes.
-  { revalidate = 180 }: FetchPromOpts = {},
 ): Promise<T> {
   const url = new URL(`${GRAFANA_URL}/api/datasources/proxy/uid/${PROM_DS_UID}${path}`);
   for (const [k, v] of Object.entries(params)) {
@@ -50,7 +47,7 @@ async function fetchProm<T>(
   try {
     res = await fetch(url.toString(), {
       headers: authHeaders(),
-      next: { revalidate },
+      next: { revalidate: REVALIDATE_SECONDS },
       signal: controller.signal,
     });
   } finally {
@@ -67,11 +64,11 @@ async function fetchProm<T>(
   return json.data.result;
 }
 
-export function runPromQuery(promql: string, opts: FetchPromOpts = {}): Promise<PromInstantResult[]> {
-  return fetchProm<PromInstantResult[]>('/api/v1/query', { query: promql }, opts);
+export function runPromQuery(promql: string): Promise<PromInstantResult[]> {
+  return fetchProm<PromInstantResult[]>('/api/v1/query', { query: promql });
 }
 
-interface RangeOpts extends FetchPromOpts {
+interface RangeOpts {
   start: number;
   end: number;
   step: number;
@@ -79,10 +76,10 @@ interface RangeOpts extends FetchPromOpts {
 
 export function runPromRangeQuery(
   promql: string,
-  { start, end, step, ...opts }: RangeOpts,
+  { start, end, step }: RangeOpts,
 ): Promise<PromRangeResult[]> {
   if (![start, end, step].every(Number.isFinite)) {
     throw new Error('runPromRangeQuery requires numeric start, end, and step');
   }
-  return fetchProm<PromRangeResult[]>('/api/v1/query_range', { query: promql, start, end, step }, opts);
+  return fetchProm<PromRangeResult[]>('/api/v1/query_range', { query: promql, start, end, step });
 }

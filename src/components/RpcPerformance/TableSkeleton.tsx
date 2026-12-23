@@ -47,7 +47,7 @@ function Row({ isHeader, delay, lastRow }: { isHeader?: boolean; delay?: number;
   );
 }
 
-export default function TableSkeleton({ rowCount = 5 }: { rowCount?: number }) {
+export default function TableSkeleton({ rowCount }: { rowCount: number }) {
   return (
     <div className="bg-panel border border-panel-border rounded-[10px] overflow-hidden">
       <Row isHeader />

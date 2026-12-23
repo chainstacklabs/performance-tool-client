@@ -1,16 +1,17 @@
 import 'server-only';
-import { cache } from 'react';
 import { runPromQuery, runPromRangeQuery } from './grafana';
 import type { PromInstantResult, PromRangeResult } from './grafana';
 import { providerByRegionQuery, providerTrendQuery, providerSuccessQuery } from './queries';
 import { fetchProviderScores } from './score';
 import type { Chain, ChainData, Provider, TimeRange } from './types';
 
-// Trend (sparkline) span per range. Step is sized to keep ~168 points either way.
-const TREND_RANGE: Record<TimeRange, { windowSeconds: number; stepSeconds: number }> = {
-  '24h': { windowSeconds: 24 * 3600,     stepSeconds: 3600 },
-  '7d':  { windowSeconds: 7 * 24 * 3600, stepSeconds: 3600 },
+// Trend (sparkline) span per range, at one point per hour: ~24 points for 24h,
+// ~168 for 7d.
+const TREND_WINDOW_SECONDS: Record<TimeRange, number> = {
+  '24h': 24 * 3600,
+  '7d':  7 * 24 * 3600,
 };
+const TREND_STEP_SECONDS = 3600;
 
 function minuteAlignedEnd(): number {
   return Math.floor(Date.now() / 60000) * 60;
@@ -65,10 +66,9 @@ function trendToMap(rows: PromRangeResult[] | undefined): Map<string, number[]> 
   return m;
 }
 
-export const fetchChainData = cache(async (chain: Chain, timeRange: TimeRange = '24h'): Promise<ChainData> => {
-  const { windowSeconds, stepSeconds } = TREND_RANGE[timeRange];
+export async function fetchChainData(chain: Chain, timeRange: TimeRange): Promise<ChainData> {
   const end = minuteAlignedEnd();
-  const start = end - windowSeconds;
+  const start = end - TREND_WINDOW_SECONDS[timeRange];
 
   const [p50, p95, p99, success, trend, score] = await Promise.all([
     safe('p50', runPromQuery(providerByRegionQuery(chain.promName, 0.5, timeRange))),
@@ -80,7 +80,7 @@ export const fetchChainData = cache(async (chain: Chain, timeRange: TimeRange = 
       runPromRangeQuery(providerTrendQuery(chain.promName), {
         start,
         end,
-        step: stepSeconds,
+        step: TREND_STEP_SECONDS,
       }),
     ),
     safe('score', fetchProviderScores(chain.publicToken, timeRange)),
@@ -102,13 +102,6 @@ export const fetchChainData = cache(async (chain: Chain, timeRange: TimeRange = 
     ...p95Map.keys(),
     ...p99Map.keys(),
   ]);
-
-  const regions = new Set<string>();
-  for (const m of [p50Map, p95Map, p99Map]) {
-    for (const regionMap of m.values()) {
-      for (const r of regionMap.keys()) regions.add(r);
-    }
-  }
 
   const providers: Provider[] = [...providerNames]
     .map((name) => ({
@@ -137,11 +130,10 @@ export const fetchChainData = cache(async (chain: Chain, timeRange: TimeRange = 
   return {
     chain,
     providers,
-    regions: [...regions].sort(),
     error: providers.length === 0 && hadError,
     // Some queries failed but we still have providers — data is incomplete and
     // the ranking may be affected. Surfaced in the UI rather than hidden.
     partial: providers.length > 0 && hadError,
     degradedMetrics,
   };
-});
+}

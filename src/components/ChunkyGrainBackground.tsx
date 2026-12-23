@@ -3,15 +3,15 @@
 import { useEffect, useRef } from 'react';
 
 interface ChunkyGrainBackgroundProps {
-  grainSize?: number;
-  frameDelay?: number;
-  opacity?: number;
+  grainSize: number;
+  frameDelay: number;
+  opacity: number;
 }
 
 export default function ChunkyGrainBackground({
-  grainSize = 2.5,
-  frameDelay = 120,
-  opacity = 0.035,
+  grainSize,
+  frameDelay,
+  opacity,
 }: ChunkyGrainBackgroundProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 

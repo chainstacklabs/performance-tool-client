@@ -15,7 +15,7 @@ function fetchAllChains(timeRange: TimeRange): Promise<ChainData[]> {
 }
 
 interface HomeProps {
-  // Next.js 15 passes searchParams as a Promise.
+  // Next.js passes searchParams as a Promise.
   searchParams?: Promise<{ range?: string; protocol?: string }>;
 }
 

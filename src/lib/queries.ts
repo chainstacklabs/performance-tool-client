@@ -1,8 +1,7 @@
 import type { Chain, TimeRange } from './types';
 
 // promName matches the `blockchain` label in Prometheus.
-// publicToken is the access token for the chain's public Grafana dashboard,
-// audited from the dashboards themselves on 2026-05-22.
+// publicToken is the access token for the chain's public Grafana dashboard.
 export const CHAINS: Chain[] = [
   { name: 'Ethereum',    promName: 'Ethereum',    publicToken: '65c0fcb02f994faf845d4ec095771bd0' },
   { name: 'Solana',      promName: 'Solana',      publicToken: '254601572d9a4b7a90122e46248f82b0' },
@@ -47,7 +46,7 @@ const mergeProbeSites = (expr: string): string => `avg without (probe_site) (${a
 // Per-provider, per-region quantile latency over the selected range. Aggregating
 // by `avg by (provider)` on the result gives the global per-provider number
 // (matches the source dashboard's regional p95 panel aggregation).
-export const providerByRegionQuery = (chain: string, q: number, range: TimeRange = '24h'): string => {
+export const providerByRegionQuery = (chain: string, q: number, range: TimeRange): string => {
   const { window, step } = subquery(range);
   return `
 avg by (provider, source_region) (
@@ -58,9 +57,9 @@ avg by (provider, source_region) (
 };
 
 // Per-provider, per-region success rate over the selected range
-// (successful samples / all samples). Per-region so the ranking score can
-// combine speed and reliability per region — matching the compare dashboard.
-export const providerSuccessQuery = (chain: string, range: TimeRange = '24h'): string => {
+// (successful samples / all samples). Display only: it feeds the Availability
+// column, while the ranking score comes from Grafana (lib/score.ts).
+export const providerSuccessQuery = (chain: string, range: TimeRange): string => {
   const { window } = subquery(range);
   return `
 sum by (provider, source_region) (${asProbeRegion(`count_over_time(response_latency_seconds{

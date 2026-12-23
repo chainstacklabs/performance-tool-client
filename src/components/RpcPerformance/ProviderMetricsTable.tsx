@@ -2,7 +2,7 @@
 
 import type { CSSProperties, ReactNode } from 'react';
 import Sparkline from '@/components/Chain/Sparkline';
-import { groupByRegion, REGION_ORDER, REGION_EMOJI } from './regions';
+import { labelRegions, REGION_ORDER, REGION_EMOJI } from './regions';
 import { isNum } from '@/lib/num';
 import type { AvailTier, ScoredProvider } from '@/lib/types';
 
@@ -25,7 +25,7 @@ function fmtScore(score: number): string | null {
   return score.toFixed(3);
 }
 
-type RelLevel = 'good' | 'warn' | 'bad' | 'unknown';
+type RelLevel = 'good' | 'warn' | 'bad';
 
 // Relative to the best value in the column, with an absolute slack so a fast
 // number is never punished for trailing an ultra-fast leader by a margin no
@@ -35,8 +35,7 @@ type RelLevel = 'good' | 'warn' | 'bad' | 'unknown';
 // green  ≤ max(best × 1.5, best + 75ms)   — competitive
 // yellow ≤ max(best × 2.5, best + 250ms)  — moderately slower
 // red    beyond that                      — clearly degraded
-function relativeLevel(ms: number | null, bestMs: number | null): RelLevel {
-  if (ms == null || bestMs == null) return 'unknown';
+function relativeLevel(ms: number, bestMs: number): RelLevel {
   if (ms <= Math.max(bestMs * 1.5, bestMs + 75)) return 'good';
   if (ms <= Math.max(bestMs * 2.5, bestMs + 250)) return 'warn';
   return 'bad';
@@ -123,22 +122,22 @@ const TH = ({ children, align = 'left' }: { children: ReactNode; align?: 'left' 
 
 interface ProviderMetricsTableProps {
   providers: ScoredProvider[];
-  accentColor?: string;
-  rangeLabel?: string;
+  accentColor: string;
+  rangeLabel: string;
 }
 
-export default function ProviderMetricsTable({ providers, accentColor = '#4DAFFF', rangeLabel = '24h' }: ProviderMetricsTableProps) {
+export default function ProviderMetricsTable({ providers, accentColor, rangeLabel }: ProviderMetricsTableProps) {
   if (!providers.length) {
     return <div className="px-4 py-5 text-fg-ghost text-[13px]">No data</div>;
   }
 
-  const maxP95ms = Math.max(...providers.map((p) => p.p99ms ?? p.p95ms ?? 0), 1);
+  const maxLatencyMs = Math.max(...providers.map((p) => p.p99ms ?? p.p95ms ?? 0), 1);
   // Best (lowest) P95 in this table — used for relative color thresholds
   const bestP95ms = Math.min(
     ...providers.map((p) => p.p95ms).filter(isNum),
   );
 
-  const regionMaps     = providers.map((p) => groupByRegion(p.regions));
+  const regionMaps     = providers.map((p) => labelRegions(p.regions));
   const presentRegions = REGION_ORDER.filter((r) => regionMaps.some((m) => m[r] != null));
 
   // Colour each region cell against the best value in ITS OWN region, not
@@ -233,7 +232,7 @@ export default function ProviderMetricsTable({ providers, accentColor = '#4DAFFF
 
                 {/* Latency bar */}
                 <td className="px-4">
-                  <LatencyBar p50ms={p.p50ms} p95ms={p.p95ms} p99ms={p.p99ms} maxVal={maxP95ms} bestP95ms={bestP95ms} />
+                  <LatencyBar p50ms={p.p50ms} p95ms={p.p95ms} p99ms={p.p99ms} maxVal={maxLatencyMs} bestP95ms={bestP95ms} />
                 </td>
 
                 {/* P95 sparkline */}

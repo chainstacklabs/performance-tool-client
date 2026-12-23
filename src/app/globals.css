@@ -82,8 +82,8 @@ html {
   color-scheme: dark;
 }
 
-/* Space Mono for all monospace elements */
-.font-mono, code, kbd, pre {
+/* Space Mono for monospace text */
+.font-mono {
   font-family: var(--font-space-mono), 'Courier New', monospace !important;
   letter-spacing: -0.3px;
 }

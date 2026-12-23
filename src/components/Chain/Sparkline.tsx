@@ -1,19 +1,19 @@
 interface SparklineProps {
   values: number[];
-  width?: number;
-  height?: number;
-  stroke?: string;
-  strokeWidth?: number;
-  opacity?: number;
+  width: number;
+  height: number;
+  stroke: string;
+  strokeWidth: number;
+  opacity: number;
 }
 
 export default function Sparkline({
   values,
-  width = 80,
-  height = 24,
-  stroke = '#64748b',
-  strokeWidth = 1.5,
-  opacity = 1,
+  width,
+  height,
+  stroke,
+  strokeWidth,
+  opacity,
 }: SparklineProps) {
   if (!values?.length || values.length < 2) {
     return <div style={{ width, height }} aria-hidden />;
