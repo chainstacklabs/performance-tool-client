@@ -6,18 +6,20 @@ interface ColSpec {
   hh: number;
   dh: number;
   dw: string;
+  center?: boolean;
 }
 
-const LEFT_COLS: ColSpec[] = [
+// Same column widths as the <colgroup> in ProviderMetricsTable, so nothing moves
+// when the table replaces the skeleton. Every chain has three region columns.
+const COLS: ColSpec[] = [
   { w: 160, hh: 10, dh: 12, dw: '75%' },
+  { w: 80,  hh: 10, dh: 12, dw: '65%' },
   { w: 130, hh: 10, dh: 12, dw: '65%' },
   { w: 220, hh: 10, dh: 8,  dw: '80%' },
   { w: 140, hh: 10, dh: 24, dw: '100%' },
-];
-const RIGHT_COLS: ColSpec[] = [
-  { w: 80, hh: 10, dh: 12, dw: '65%' },
-  { w: 80, hh: 10, dh: 12, dw: '65%' },
-  { w: 80, hh: 10, dh: 12, dw: '65%' },
+  { w: 80,  hh: 10, dh: 12, dw: '65%', center: true },
+  { w: 80,  hh: 10, dh: 12, dw: '65%', center: true },
+  { w: 80,  hh: 10, dh: 12, dw: '65%', center: true },
 ];
 
 const Bar = ({ h, w }: { h: number | string; w: number | string }) => (
@@ -27,19 +29,14 @@ const Bar = ({ h, w }: { h: number | string; w: number | string }) => (
 function Row({ isHeader, delay, lastRow }: { isHeader?: boolean; delay?: number; lastRow?: boolean }) {
   return (
     <div
-      className={`flex items-center px-4 ${isHeader ? '' : 'animate-skeletonPulse'} ${
+      className={`flex items-center ${isHeader ? '' : 'animate-skeletonPulse'} ${
         isHeader ? 'border-b border-panel-border' : lastRow ? '' : 'border-b border-panel-row'
       }`}
       style={{ height: isHeader ? HEADER_H : ROW_H, animationDelay: delay != null ? `${delay}s` : undefined }}
     >
-      {LEFT_COLS.map((col, i) => (
-        <div key={i} className="shrink-0 pr-4" style={{ width: col.w }}>
-          <Bar h={isHeader ? col.hh : col.dh} w={isHeader ? '55%' : col.dw} />
-        </div>
-      ))}
-      <div className="flex-1" />
-      {RIGHT_COLS.map((col, i) => (
-        <div key={i} className="shrink-0 pl-4" style={{ width: col.w }}>
+      {COLS.map((col, i) => (
+        // Grow in proportion to width, the way a fixed-layout table fills its row.
+        <div key={i} className={`flex px-4 ${col.center ? 'justify-center' : ''}`} style={{ flex: `${col.w} 0 ${col.w}px` }}>
           <Bar h={isHeader ? col.hh : col.dh} w={isHeader ? '55%' : col.dw} />
         </div>
       ))}
