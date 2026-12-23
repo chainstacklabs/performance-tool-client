@@ -19,7 +19,7 @@ Set `GRAFANA_API_TOKEN` in `.env.local` — a Grafana service account token with
 
 `NEXT_PUBLIC_CLIENT_DOMAIN` is optional — it sets the base URL for the canonical link and the `og:image` and `og:url` metadata, and defaults to `https://compare.chainstack.com`.
 
-To run against your own Grafana, change `GRAFANA_URL` and `PROM_DS_UID` in `src/lib/grafana.ts` and the `CHAINS` list in `src/lib/queries.ts`.
+To run against your own Grafana, change `GRAFANA_URL` and `PROM_DS_UID` in `src/lib/grafana.ts` and the `CHAINS` list in `src/lib/queries.ts`. The dashboard links in `next.config.ts` and `src/components/RpcPerformance/RpcPerformancePage.tsx` hardcode the same host, so change it there too.
 
 ## Commands
 
@@ -35,7 +35,7 @@ No test suite — lint and build are the checks.
 ## URL parameters
 
 - `protocol` — `ethereum`, `solana`, `bnb`, `arbitrum`, `base`, `hyperliquid`, `robinhood`, `arc`. Defaults to `ethereum`.
-- `range` — `24h` or `7d`. Defaults to `24h`.
+- `range` — `24h` or `7d`. Defaults to `7d`.
 
 Unrecognized values fall back to the default, so links are safe to share.
 

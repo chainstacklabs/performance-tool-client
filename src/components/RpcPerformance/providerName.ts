@@ -1,5 +1,5 @@
 // Prometheus `provider` labels carry a pricing tier, e.g. "Alchemy-Growth",
-// "Helius-Developer", "TonCenter-WithAPIKey". We present the brand only.
+// "Helius-Developer". We present the brand only.
 //
 // Tier-stripping is generic: the brand is everything before the first hyphen,
 // so NEW tiers never require a code change. The map below only corrects brand

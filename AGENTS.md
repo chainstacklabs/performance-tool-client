@@ -30,7 +30,7 @@ Each one is deliberate, looks like something to tidy up, and breaks if you do.
 
 **Keep `server-only` on anything reading `GRAFANA_API_TOKEN`.** It marks `grafana.ts`, `chain-data.ts`, and `score.ts`. The rest of `src/lib/` is shared with client components by design.
 
-**The three `package.json` overrides are load-bearing.** `postcss` because Next pins `8.4.31` internally, `minimatch` because the ESLint plugins pin old majors, so the override is the only way to keep `minimatch` and its `brace-expansion` current, `sharp` because Next's optional range has an open advisory. Removing any reintroduces a Dependabot alert.
+**Change the `package.json` overrides only in a dedicated dependency PR.** They are version floors: `postcss` because Next pins an exact version, `minimatch` because the ESLint plugins pin old majors, `sharp` for Next's optional dependency. With Next 16.4.5 both `npm audit` and `npm audit --omit=dev` are clean without them, so they can go, but removing them rewrites the lockfile — re-run both audits when you do.
 
 **Gate on `npm audit --omit=dev`; it stays at zero.** The full `npm audit` can report advisories in dev-only tooling (the ESLint chain) that have no patched release; those never ship. Never run `npm audit fix --force`: it "fixes" them by downgrading `eslint-config-next` to 14.x.
 
