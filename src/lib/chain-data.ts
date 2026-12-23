@@ -103,13 +103,6 @@ export const fetchChainData = cache(async (chain: Chain, timeRange: TimeRange = 
     ...p99Map.keys(),
   ]);
 
-  const regions = new Set<string>();
-  for (const m of [p50Map, p95Map, p99Map]) {
-    for (const regionMap of m.values()) {
-      for (const r of regionMap.keys()) regions.add(r);
-    }
-  }
-
   const providers: Provider[] = [...providerNames]
     .map((name) => ({
       name,
@@ -137,7 +130,6 @@ export const fetchChainData = cache(async (chain: Chain, timeRange: TimeRange = 
   return {
     chain,
     providers,
-    regions: [...regions].sort(),
     error: providers.length === 0 && hadError,
     // Some queries failed but we still have providers — data is incomplete and
     // the ranking may be affected. Surfaced in the UI rather than hidden.

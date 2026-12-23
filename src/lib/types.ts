@@ -28,7 +28,6 @@ export interface Provider {
 export interface ChainData {
   chain: Chain;
   providers: Provider[];
-  regions: string[];
   /** true when there are no providers AND at least one query failed */
   error: boolean;
   /** true when providers exist but some query failed (data incomplete) */
