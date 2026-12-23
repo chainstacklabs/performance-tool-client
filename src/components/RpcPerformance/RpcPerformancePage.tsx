@@ -186,7 +186,7 @@ export default function RpcPerformancePage({ allChainsData, chains, timeRange = 
       </div>
 
       {/* Partial-data warning — some metrics failed but we still have providers */}
-      {!isTimeRangeLoading && chainData?.partial && !chainData?.error && (
+      {!isTimeRangeLoading && chainData?.partial && (
         <div className="flex items-center gap-2 mb-3 px-3 py-2 bg-signal-warn/8 border border-signal-warn/25 rounded-lg text-signal-warn text-[13px]">
           <Warning size={14} weight="fill" />
           Partial data{chainData.degradedMetrics?.length ? ` — ${chainData.degradedMetrics.join(', ')} unavailable` : ''}; ranking may be affected.
