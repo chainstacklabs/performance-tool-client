@@ -2,7 +2,7 @@
 
 import type { CSSProperties, ReactNode } from 'react';
 import Sparkline from '@/components/Chain/Sparkline';
-import { groupByRegion, REGION_ORDER, REGION_EMOJI } from './regions';
+import { labelRegions, REGION_ORDER, REGION_EMOJI } from './regions';
 import { isNum } from '@/lib/num';
 import type { AvailTier, ScoredProvider } from '@/lib/types';
 
@@ -138,7 +138,7 @@ export default function ProviderMetricsTable({ providers, accentColor = '#4DAFFF
     ...providers.map((p) => p.p95ms).filter(isNum),
   );
 
-  const regionMaps     = providers.map((p) => groupByRegion(p.regions));
+  const regionMaps     = providers.map((p) => labelRegions(p.regions));
   const presentRegions = REGION_ORDER.filter((r) => regionMaps.some((m) => m[r] != null));
 
   // Colour each region cell against the best value in ITS OWN region, not
