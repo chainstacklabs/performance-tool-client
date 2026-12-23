@@ -88,12 +88,12 @@ function ShareButton({ protocol }: { protocol: string }) {
 interface RpcPerformancePageProps {
   allChainsData: ChainData[];
   chains: Chain[];
-  timeRange?: TimeRange;
+  timeRange: TimeRange;
   /** Resolved server-side from `?protocol=`, so deep links render correctly on first paint. */
   initialProtocol: string;
 }
 
-export default function RpcPerformancePage({ allChainsData, chains, timeRange = '7d', initialProtocol }: RpcPerformancePageProps) {
+export default function RpcPerformancePage({ allChainsData, chains, timeRange, initialProtocol }: RpcPerformancePageProps) {
   const searchParams = useSearchParams();
   const [isTimeRangeLoading, setIsTimeRangeLoading] = useState(false);
 

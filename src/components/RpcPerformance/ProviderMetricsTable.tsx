@@ -122,11 +122,11 @@ const TH = ({ children, align = 'left' }: { children: ReactNode; align?: 'left' 
 
 interface ProviderMetricsTableProps {
   providers: ScoredProvider[];
-  accentColor?: string;
-  rangeLabel?: string;
+  accentColor: string;
+  rangeLabel: string;
 }
 
-export default function ProviderMetricsTable({ providers, accentColor = '#4DAFFF', rangeLabel = '24h' }: ProviderMetricsTableProps) {
+export default function ProviderMetricsTable({ providers, accentColor, rangeLabel }: ProviderMetricsTableProps) {
   if (!providers.length) {
     return <div className="px-4 py-5 text-fg-ghost text-[13px]">No data</div>;
   }

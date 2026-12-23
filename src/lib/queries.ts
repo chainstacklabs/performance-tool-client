@@ -47,7 +47,7 @@ const mergeProbeSites = (expr: string): string => `avg without (probe_site) (${a
 // Per-provider, per-region quantile latency over the selected range. Aggregating
 // by `avg by (provider)` on the result gives the global per-provider number
 // (matches the source dashboard's regional p95 panel aggregation).
-export const providerByRegionQuery = (chain: string, q: number, range: TimeRange = '24h'): string => {
+export const providerByRegionQuery = (chain: string, q: number, range: TimeRange): string => {
   const { window, step } = subquery(range);
   return `
 avg by (provider, source_region) (
@@ -60,7 +60,7 @@ avg by (provider, source_region) (
 // Per-provider, per-region success rate over the selected range
 // (successful samples / all samples). Per-region so the ranking score can
 // combine speed and reliability per region — matching the compare dashboard.
-export const providerSuccessQuery = (chain: string, range: TimeRange = '24h'): string => {
+export const providerSuccessQuery = (chain: string, range: TimeRange): string => {
   const { window } = subquery(range);
   return `
 sum by (provider, source_region) (${asProbeRegion(`count_over_time(response_latency_seconds{
