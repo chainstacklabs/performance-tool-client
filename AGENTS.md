@@ -26,7 +26,6 @@ Each one is deliberate, even where it looks like something to tidy up.
 
 - `npm audit --omit=dev` stays at zero. Never run `npm audit fix --force`; it can downgrade packages.
 - ESLint stays on 9.x until `eslint-plugin-react` supports a newer major.
-- Change the `package.json` `overrides` only in a dedicated dependency PR. They are version floors for `postcss`, `minimatch`, and `sharp`. Both audits are clean without them on Next 16.4.5, but removing them rewrites the lockfile.
 - Leave `allowJs` and `resolveJsonModule` in `tsconfig.json`. They look unused, but `next build` adds them back.
 
 ## Deployment
