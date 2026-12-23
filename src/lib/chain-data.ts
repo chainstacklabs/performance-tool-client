@@ -1,5 +1,4 @@
 import 'server-only';
-import { cache } from 'react';
 import { runPromQuery, runPromRangeQuery } from './grafana';
 import type { PromInstantResult, PromRangeResult } from './grafana';
 import { providerByRegionQuery, providerTrendQuery, providerSuccessQuery } from './queries';
@@ -65,7 +64,7 @@ function trendToMap(rows: PromRangeResult[] | undefined): Map<string, number[]> 
   return m;
 }
 
-export const fetchChainData = cache(async (chain: Chain, timeRange: TimeRange = '24h'): Promise<ChainData> => {
+export async function fetchChainData(chain: Chain, timeRange: TimeRange): Promise<ChainData> {
   const { windowSeconds, stepSeconds } = TREND_RANGE[timeRange];
   const end = minuteAlignedEnd();
   const start = end - windowSeconds;
@@ -136,4 +135,4 @@ export const fetchChainData = cache(async (chain: Chain, timeRange: TimeRange = 
     partial: providers.length > 0 && hadError,
     degradedMetrics,
   };
-});
+}
