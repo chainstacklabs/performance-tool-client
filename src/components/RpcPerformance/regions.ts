@@ -2,13 +2,13 @@
 // Grafana's score, which does its own region aggregation.
 //
 // Codes are Vercel region ids, except `us-west`: the queries (lib/queries.ts)
-// merge the US West sites into that one label.
+// merge the US West sites into that one label, and the EU sites into `fra1`.
 const REGION_LABEL: Record<string, string> = {
-  fra1: 'DE', 'us-west': 'US', sin1: 'SG', hnd1: 'JP',
+  fra1: 'EU', 'us-west': 'US', sin1: 'SG', hnd1: 'JP',
 };
 
-export const REGION_ORDER: string[] = ['DE', 'US', 'SG', 'JP'];
-export const REGION_EMOJI: Record<string, string> = { DE: '🇩🇪', US: '🇺🇸', SG: '🇸🇬', JP: '🇯🇵' };
+export const REGION_ORDER: string[] = ['EU', 'US', 'SG', 'JP'];
+export const REGION_EMOJI: Record<string, string> = { EU: '🇪🇺', US: '🇺🇸', SG: '🇸🇬', JP: '🇯🇵' };
 
 /**
  * Rename `region code → value` keys to display labels. Unmapped codes pass

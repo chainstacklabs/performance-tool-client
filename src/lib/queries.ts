@@ -30,17 +30,18 @@ const RANGE_SUBQUERY: Record<TimeRange, { window: string; step: string }> = {
 };
 const subquery = (range: TimeRange) => RANGE_SUBQUERY[range];
 
-// US West is probed from more than one Vercel site over time (sfo1, then pdx1).
-// Both count as one region, `us-west`, so it keeps a single share of every
-// cross-region average while both sites are inside the query window. The inner
+// US West is probed from two Vercel sites (sfo1 and pdx1), and so is the EU
+// (fra1 and lhr1). Each pair counts as one region, so it keeps a single share of
+// every cross-region average while both sites are inside the query window. US West
+// gets the label `us-west`; the EU keeps `fra1`, as in Grafana's panels. The inner
 // label_replace keeps the original site in `probe_site`, so the relabelled
 // series stay distinct until they are aggregated; relabelling in one step fails
 // with duplicate label sets whenever both sites report.
 const asProbeRegion = (expr: string): string =>
-  `label_replace(label_replace(${expr}, "probe_site", "$1", "source_region", "(.*)"), "source_region", "us-west", "source_region", "sfo1|pdx1")`;
+  `label_replace(label_replace(label_replace(${expr}, "probe_site", "$1", "source_region", "(.*)"), "source_region", "us-west", "source_region", "sfo1|pdx1"), "source_region", "fra1", "source_region", "lhr1")`;
 
-// One series per region: samples from both US West sites form a single timeline,
-// so a quantile over it is taken over every US West sample once.
+// One series per region: samples from both sites of a region form a single
+// timeline, so a quantile over it is taken over every sample once.
 const mergeProbeSites = (expr: string): string => `avg without (probe_site) (${asProbeRegion(expr)})`;
 
 // Per-provider, per-region quantile latency over the selected range. Aggregating
