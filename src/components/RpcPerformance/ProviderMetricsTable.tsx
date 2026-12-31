@@ -122,11 +122,13 @@ const TH = ({ children, align = 'left' }: { children: ReactNode; align?: 'left' 
 
 interface ProviderMetricsTableProps {
   providers: ScoredProvider[];
+  /** Prometheus `blockchain` label, e.g. "Ethereum" */
+  chain: string;
   accentColor: string;
   rangeLabel: string;
 }
 
-export default function ProviderMetricsTable({ providers, accentColor, rangeLabel }: ProviderMetricsTableProps) {
+export default function ProviderMetricsTable({ providers, chain, accentColor, rangeLabel }: ProviderMetricsTableProps) {
   if (!providers.length) {
     return <div className="px-4 py-5 text-fg-ghost text-[13px]">No data</div>;
   }
@@ -137,7 +139,7 @@ export default function ProviderMetricsTable({ providers, accentColor, rangeLabe
     ...providers.map((p) => p.p95ms).filter(isNum),
   );
 
-  const regionMaps     = providers.map((p) => labelRegions(p.regions));
+  const regionMaps     = providers.map((p) => labelRegions(p.regions, chain));
   const presentRegions = REGION_ORDER.filter((r) => regionMaps.some((m) => m[r] != null));
 
   // Colour each region cell against the best value in ITS OWN region, not
