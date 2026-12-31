@@ -201,7 +201,7 @@ export default function RpcPerformancePage({ allChainsData, chains, timeRange, i
           {chainData?.error ? (
             <div className="px-4 py-5 text-signal-bad text-[13px]">Data unavailable</div>
           ) : (
-            <ProviderMetricsTable providers={sortedProviders} accentColor={accentColor} rangeLabel={timeRange} />
+            <ProviderMetricsTable providers={sortedProviders} chain={activeProtocol} accentColor={accentColor} rangeLabel={timeRange} />
           )}
         </div>
       )}

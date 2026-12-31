@@ -30,10 +30,10 @@ const RANGE_SUBQUERY: Record<TimeRange, { window: string; step: string }> = {
 };
 const subquery = (range: TimeRange) => RANGE_SUBQUERY[range];
 
-// US West is probed from two Vercel sites (sfo1 and pdx1), and so is the EU
+// US West is probed from two Vercel sites (sfo1 and pdx1), and so is Europe
 // (fra1 and lhr1). Each pair counts as one region, so it keeps a single share of
 // every cross-region average while both sites are inside the query window. US West
-// gets the label `us-west`; the EU keeps `fra1`, as in Grafana's panels. The inner
+// gets the label `us-west`; Europe keeps `fra1`, as in Grafana's panels. The inner
 // label_replace keeps the original site in `probe_site`, so the relabelled
 // series stay distinct until they are aggregated; relabelling in one step fails
 // with duplicate label sets whenever both sites report.
